@@ -1,0 +1,2381 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Grimorio del Aventurero</title>
+  <!-- Tipografías de fantasía oscura y lectura clara con fallbacks seguros -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       VARIABLES Y TEMA: FANTASÍA OSCURA Y CÁLIDA (CUERO, BRONCE Y BRASA)
+       ========================================================================== */
+    :root {
+      --bg-void: #0d0a08;
+      --bg-charcoal: #130f0c;
+      --bg-leather: #1d1612;
+      --bg-card: #241b16;
+      --bg-card-hover: #2c211b;
+      --bg-input: #17120e;
+
+      --border-bronze: #5a4328;
+      --border-gold: #c89b54;
+      --border-subtle: rgba(200, 155, 84, 0.22);
+
+      --text-parchment: #efe5d5;
+      --text-muted: #b39f86;
+      --text-dim: #7d6b56;
+
+      --accent-gold: #c89b54;
+      --accent-gold-bright: #f2c97d;
+      --accent-ember: #d97736;
+      --accent-crimson: #a32626;
+      --accent-crimson-bright: #d93838;
+      --accent-emerald: #3d7a52;
+      --accent-arcane: #7c5295;
+
+      --shadow-torch: 0 4px 20px rgba(0, 0, 0, 0.65), 0 0 12px rgba(217, 119, 54, 0.08);
+      --glow-gold: 0 0 16px rgba(200, 155, 84, 0.35);
+      --glow-ember: 0 0 18px rgba(217, 119, 54, 0.45);
+      --glow-crimson: 0 0 16px rgba(163, 38, 38, 0.45);
+
+      --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+      --font-serif: 'Crimson Pro', Georgia, serif;
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --nav-height: 70px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(217, 119, 54, 0.12), transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(163, 38, 38, 0.08), transparent 45%);
+      color: var(--text-parchment);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    /* Contenedor principal centrado para escritorio y full-width en móvil */
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      background: linear-gradient(180deg, var(--bg-charcoal) 0%, var(--bg-leather) 100%);
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      position: relative;
+      padding-bottom: calc(var(--nav-height) + 24px);
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+    }
+
+    /* ==========================================================================
+       TIPOGRAFÍA Y UTILIDADES
+       ========================================================================== */
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+      letter-spacing: 0.04em;
+      margin: 0;
+    }
+
+    .font-serif {
+      font-family: var(--font-serif);
+    }
+
+    .text-gold { color: var(--accent-gold); }
+    .text-ember { color: var(--accent-ember); }
+    .text-crimson { color: var(--accent-crimson-bright); }
+    .text-muted { color: var(--text-muted); }
+    .text-dim { color: var(--text-dim); }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 13px; }
+    .font-bold { font-weight: 700; }
+
+    .flex { display: flex; }
+    .flex-col { display: flex; flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1 { gap: 4px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .w-full { width: 100%; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+    .hidden { display: none !important; }
+
+    /* ==========================================================================
+       TARJETAS, BOTONES E INPUTS
+       ========================================================================== */
+    .tab-view {
+      display: none;
+      padding: 14px 14px 24px;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: linear-gradient(165deg, rgba(42, 31, 24, 0.92), rgba(26, 19, 15, 0.96));
+      border: 1px solid var(--border-bronze);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-torch);
+      position: relative;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-md);
+      pointer-events: none;
+      border-top: 1px solid rgba(242, 201, 125, 0.14);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--accent-gold);
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-bronze);
+      background: linear-gradient(180deg, #2d221b 0%, #1f1712 100%);
+      color: var(--text-parchment);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #c89b54 0%, #8f682c 100%);
+      border-color: #f2c97d;
+      color: #16100a;
+      font-family: var(--font-display);
+      font-weight: 700;
+      box-shadow: 0 2px 12px rgba(200, 155, 84, 0.25);
+    }
+
+    .btn-ember {
+      background: linear-gradient(180deg, #d97736 0%, #994918 100%);
+      border-color: #f09c5e;
+      color: #fff6eb;
+      font-family: var(--font-display);
+      font-weight: 700;
+      box-shadow: 0 2px 14px rgba(217, 119, 54, 0.3);
+    }
+
+    .btn-crimson {
+      background: linear-gradient(180deg, #a32626 0%, #6e1616 100%);
+      border-color: #d94a4a;
+      color: #fff0f0;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .btn-icon {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-bronze);
+      border-radius: var(--radius-sm);
+      color: var(--text-parchment);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 2px rgba(200, 155, 84, 0.18);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 110px;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       BARRA SUPERIOR Y CABECERA DE PERSONAJE
+       ========================================================================== */
+    .top-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(19, 15, 12, 0.92);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      letter-spacing: 0.06em;
+    }
+
+    .char-header-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .char-name-input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed rgba(200, 155, 84, 0.35);
+      color: var(--text-parchment);
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 700;
+      padding: 2px 0 4px;
+      width: 100%;
+      outline: none;
+    }
+
+    .char-name-input:focus {
+      border-bottom-color: var(--accent-gold);
+    }
+
+    .char-sub-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .level-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #33251a, #1d1510);
+      border: 1px solid var(--accent-gold);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      min-width: 64px;
+      box-shadow: var(--glow-gold);
+    }
+
+    .level-badge span {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      font-weight: 700;
+    }
+
+    .level-badge input {
+      width: 44px;
+      background: transparent;
+      border: none;
+      color: var(--text-parchment);
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+    }
+
+    /* Barra de XP y Barra de Vida */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #120d0a;
+      border: 1px solid rgba(200, 155, 84, 0.3);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill-xp {
+      height: 100%;
+      background: linear-gradient(90deg, #9a6d2a, #e2b45e);
+      transition: width 0.3s ease;
+    }
+
+    .hp-track {
+      height: 20px;
+      border-color: rgba(163, 38, 38, 0.55);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6e1414 0%, #a32626 55%, #d93838 100%);
+      transition: width 0.3s ease;
+    }
+
+    .hp-controls {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .hp-controls .btn {
+      padding: 6px 4px;
+      font-size: 13px;
+      min-height: 44px;
+    }
+
+    .combat-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .stat-box {
+      background: rgba(18, 13, 10, 0.85);
+      border: 1px solid var(--border-bronze);
+      border-radius: var(--radius-sm);
+      padding: 8px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stat-box.tappable {
+      cursor: pointer;
+      border-color: var(--accent-gold);
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+
+    .stat-box.tappable:active {
+      transform: scale(0.95);
+      box-shadow: var(--glow-gold);
+    }
+
+    .stat-box label {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      margin-bottom: 2px;
+    }
+
+    .stat-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-parchment);
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+
+    /* ==========================================================================
+       ATRIBUTOS (6 CLÁSICOS)
+       ========================================================================== */
+    .attrs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .attr-card {
+      background: linear-gradient(180deg, #251c16, #17110d);
+      border: 1px solid var(--border-bronze);
+      border-radius: var(--radius-sm);
+      padding: 10px 6px 8px;
+      text-align: center;
+      position: relative;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .attr-card:active {
+      transform: scale(0.97);
+    }
+
+    .attr-roll-area {
+      cursor: pointer;
+      padding: 2px 0 4px;
+    }
+
+    .attr-label {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      letter-spacing: 0.08em;
+    }
+
+    .attr-mod {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-parchment);
+      line-height: 1.15;
+      margin: 2px 0;
+    }
+
+    .attr-score-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 4px;
+      border-top: 1px solid rgba(200, 155, 84, 0.2);
+      padding-top: 4px;
+    }
+
+    .attr-score-input {
+      width: 48px;
+      background: #120d0a;
+      border: 1px solid rgba(200, 155, 84, 0.35);
+      border-radius: 6px;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      padding: 3px;
+      outline: none;
+    }
+
+    .attr-score-input:focus {
+      color: var(--text-parchment);
+      border-color: var(--accent-gold);
+    }
+
+    /* ==========================================================================
+       HABILIDADES, SALVACIONES Y CONDICIONES
+       ========================================================================== */
+    .collapsible-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0;
+      cursor: pointer;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .skill-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 6px;
+      border-bottom: 1px solid rgba(200, 155, 84, 0.12);
+      min-height: 44px;
+    }
+
+    .skill-row:last-child {
+      border-bottom: none;
+    }
+
+    .skill-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .prof-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border-bronze);
+      background: var(--bg-input);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .prof-check.active {
+      border-color: var(--accent-gold);
+      background: var(--accent-gold);
+      box-shadow: 0 0 8px rgba(200, 155, 84, 0.45);
+    }
+
+    .prof-check.active::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16100a;
+    }
+
+    .skill-roll-btn {
+      background: rgba(200, 155, 84, 0.12);
+      border: 1px solid rgba(200, 155, 84, 0.35);
+      color: var(--accent-gold-bright);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 13px;
+      min-width: 52px;
+      min-height: 36px;
+      cursor: pointer;
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .condition-chip {
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-bronze);
+      background: rgba(19, 15, 12, 0.8);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .condition-chip.active {
+      background: rgba(163, 38, 38, 0.28);
+      border-color: var(--accent-crimson-bright);
+      color: #ffd6d6;
+      box-shadow: 0 0 10px rgba(163, 38, 38, 0.35);
+    }
+
+    .condition-chip.positive.active {
+      background: rgba(200, 155, 84, 0.24);
+      border-color: var(--accent-gold-bright);
+      color: #fff3d6;
+      box-shadow: 0 0 10px rgba(200, 155, 84, 0.3);
+    }
+
+    /* ==========================================================================
+       LANZADOR DE DADOS
+       ========================================================================== */
+    .dice-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .die-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 4px;
+      min-height: 68px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-bronze);
+      background: linear-gradient(180deg, #271e18, #19130f);
+      color: var(--text-parchment);
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .die-btn svg {
+      width: 28px;
+      height: 28px;
+      stroke: var(--accent-gold);
+      fill: rgba(200, 155, 84, 0.08);
+      stroke-width: 1.7;
+    }
+
+    .die-btn.selected {
+      border-color: var(--accent-gold-bright);
+      background: linear-gradient(180deg, #3b2c1e, #241911);
+      box-shadow: var(--glow-gold);
+      color: var(--accent-gold-bright);
+    }
+
+    .die-btn.selected svg {
+      stroke: var(--accent-gold-bright);
+      fill: rgba(242, 201, 125, 0.18);
+    }
+
+    .dice-result-stage {
+      text-align: center;
+      padding: 20px 14px;
+      border-radius: var(--radius-md);
+      background: radial-gradient(circle at center, rgba(48, 35, 25, 0.9), rgba(19, 14, 11, 0.98));
+      border: 1px solid var(--border-bronze);
+      margin-bottom: 12px;
+      transition: all 0.25s ease;
+    }
+
+    .dice-result-stage.crit {
+      border-color: var(--accent-gold-bright);
+      box-shadow: 0 0 28px rgba(242, 201, 125, 0.35), inset 0 0 20px rgba(242, 201, 125, 0.12);
+    }
+
+    .dice-result-stage.fumble {
+      border-color: var(--accent-crimson-bright);
+      box-shadow: 0 0 28px rgba(217, 56, 56, 0.35), inset 0 0 20px rgba(163, 38, 38, 0.18);
+    }
+
+    .dice-big-number {
+      font-family: var(--font-display);
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--text-parchment);
+      margin: 6px 0;
+    }
+
+    .dice-result-stage.crit .dice-big-number {
+      color: var(--accent-gold-bright);
+      text-shadow: 0 0 18px rgba(242, 201, 125, 0.65);
+    }
+
+    .dice-result-stage.fumble .dice-big-number {
+      color: var(--accent-crimson-bright);
+      text-shadow: 0 0 18px rgba(217, 56, 56, 0.65);
+    }
+
+    @keyframes rollPop {
+      0% { transform: scale(0.72); opacity: 0.4; }
+      60% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    .roll-animate {
+      animation: rollPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-bronze);
+    }
+
+    .segmented button {
+      min-height: 38px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: linear-gradient(180deg, #3c2d20, #281d14);
+      color: var(--accent-gold-bright);
+      border: 1px solid rgba(200, 155, 84, 0.45);
+    }
+
+    /* ==========================================================================
+       MOCHILA (MONEDERO E INVENTARIO)
+       ========================================================================== */
+    .coins-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .coin-box {
+      background: rgba(18, 13, 10, 0.85);
+      border: 1px solid var(--border-bronze);
+      border-radius: var(--radius-sm);
+      padding: 8px 4px;
+      text-align: center;
+    }
+
+    .coin-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .coin-pc { color: #cd7f32; }
+    .coin-pp { color: #c8d0d8; }
+    .coin-po { color: #f2c97d; }
+    .coin-ppt { color: #a7d8f0; }
+
+    .coin-val {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      margin: 4px 0;
+    }
+
+    .coin-btns {
+      display: flex;
+      gap: 4px;
+      justify-content: center;
+    }
+
+    .coin-btns button {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border-bronze);
+      background: #261d17;
+      color: var(--text-parchment);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .item-card {
+      background: rgba(20, 15, 12, 0.85);
+      border: 1px solid rgba(200, 155, 84, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border-bronze);
+      background: rgba(200, 155, 84, 0.12);
+      color: var(--accent-gold);
+    }
+
+    .badge-equipped {
+      background: rgba(61, 122, 82, 0.25);
+      border-color: #5ca676;
+      color: #bce8cb;
+    }
+
+    /* ==========================================================================
+       GRIMORIO (RANURAS DE CONJURO TIPO GEMAS)
+       ========================================================================== */
+    .slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(200, 155, 84, 0.14);
+    }
+
+    .slot-row:last-child {
+      border-bottom: none;
+    }
+
+    .gems-wrap {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .gem-slot {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      transform: rotate(45deg);
+      border: 2px solid var(--border-bronze);
+      background: #140f0c;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      margin: 4px;
+    }
+
+    .gem-slot.lit {
+      background: radial-gradient(circle at 35% 35%, #f5b971, #d97736 65%, #8c3b0e);
+      border-color: #f2c97d;
+      box-shadow: 0 0 12px rgba(217, 119, 54, 0.65);
+    }
+
+    /* ==========================================================================
+       NAVEGACIÓN INFERIOR FIJA (BOTTOM NAV - 5 PESTAÑAS)
+       ========================================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      height: var(--nav-height);
+      background: linear-gradient(180deg, #1b1410 0%, #100c09 100%);
+      border-top: 1px solid var(--border-gold);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 40;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.75);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      position: relative;
+      transition: color 0.15s ease;
+      padding: 6px 2px;
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .nav-btn.active {
+      color: var(--accent-gold-bright);
+    }
+
+    .nav-btn.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 20%;
+      right: 20%;
+      height: 3px;
+      background: var(--accent-ember);
+      border-radius: 0 0 4px 4px;
+      box-shadow: 0 0 10px var(--accent-ember);
+    }
+
+    /* ==========================================================================
+       TOAST / BANNER DE TIRADA Y MODALES
+       ========================================================================== */
+    .toast-banner {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-130%);
+      width: calc(100% - 28px);
+      max-width: 500px;
+      background: linear-gradient(160deg, #2d2118, #17110d);
+      border: 1px solid var(--accent-gold);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85), var(--glow-gold);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast-banner.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 6, 4, 0.82);
+      backdrop-filter: blur(4px);
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(165deg, #261c16, #16100c);
+      border: 1px solid var(--accent-gold);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.9);
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra superior fija -->
+    <header class="top-brand">
+      <div class="brand-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          <path d="M12 6v7"/>
+          <path d="M9 9h6"/>
+        </svg>
+        <span>GRIMORIO DEL AVENTURERO</span>
+      </div>
+      <span id="save-indicator" class="text-xs text-muted">Guardado</span>
+    </header>
+
+    <!-- ======================================================================
+         PESTAÑA 1: PERSONAJE
+         ====================================================================== -->
+    <main id="tab-personaje" class="tab-view active">
+      <!-- Cabecera del personaje -->
+      <section class="card">
+        <div class="char-header-grid">
+          <div>
+            <input id="char-name" class="char-name-input" type="text" placeholder="Nombre del Aventurero" />
+            <div class="char-sub-row">
+              <input id="char-race" class="input" type="text" placeholder="Raza / Origen" style="padding:6px 8px; font-size:13px;" />
+              <input id="char-class" class="input" type="text" placeholder="Clase" style="padding:6px 8px; font-size:13px;" />
+            </div>
+          </div>
+          <div class="level-badge">
+            <span>Nivel</span>
+            <input id="char-level" type="number" min="1" max="20" />
+          </div>
+        </div>
+
+        <!-- Barra de XP editable -->
+        <div class="mt-3">
+          <div class="flex justify-between items-center text-xs text-muted mb-2">
+            <span>Experiencia (XP) · Bono Comp.: <strong id="prof-bonus-display" class="text-gold">+2</strong></span>
+            <div class="flex items-center gap-1">
+              <input id="char-xp" type="number" min="0" style="width:62px; background:var(--bg-input); border:1px solid var(--border-bronze); color:var(--text-parchment); border-radius:4px; padding:2px 4px; text-align:right; font-size:12px;" />
+              <span>/</span>
+              <input id="char-xp-max" type="number" min="100" style="width:62px; background:var(--bg-input); border:1px solid var(--border-bronze); color:var(--text-muted); border-radius:4px; padding:2px 4px; text-align:right; font-size:12px;" />
+            </div>
+          </div>
+          <div class="progress-track">
+            <div id="xp-bar-fill" class="progress-fill-xp" style="width: 45%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel de Combate -->
+      <section class="card">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Panel de Combate</span>
+        </div>
+
+        <!-- Puntos de Vida -->
+        <div class="flex justify-between items-center mb-2">
+          <div class="flex items-center gap-2">
+            <span class="font-display text-crimson font-bold" style="font-size:14px;">PUNTOS DE VIDA</span>
+            <span id="hp-temp-badge" class="badge hidden"></span>
+          </div>
+          <div class="flex items-center gap-1">
+            <input id="hp-current" type="number" style="width:52px; background:var(--bg-input); border:1px solid var(--accent-crimson); color:#fff; border-radius:6px; padding:4px; text-align:center; font-weight:700; font-size:15px;" />
+            <span class="text-muted">/</span>
+            <input id="hp-max" type="number" min="1" style="width:52px; background:var(--bg-input); border:1px solid var(--border-bronze); color:var(--text-muted); border-radius:6px; padding:4px; text-align:center; font-size:14px;" />
+            <input id="hp-temp" type="number" min="0" placeholder="Temp" title="PV Temporales" style="width:48px; background:var(--bg-input); border:1px solid var(--border-bronze); color:var(--accent-gold); border-radius:6px; padding:4px; text-align:center; font-size:13px;" />
+          </div>
+        </div>
+
+        <div class="progress-track hp-track">
+          <div id="hp-bar-fill" class="hp-fill" style="width: 100%;"></div>
+        </div>
+
+        <div class="hp-controls">
+          <button class="btn btn-crimson" onclick="adjustHP(-5)">-5</button>
+          <button class="btn btn-crimson" onclick="adjustHP(-1)">-1</button>
+          <button class="btn" onclick="adjustHP(1)">+1</button>
+          <button class="btn" onclick="adjustHP(5)">+5</button>
+          <button class="btn btn-primary" onclick="healFull()" style="font-size:11px;">Curar</button>
+        </div>
+
+        <!-- CA, Iniciativa, Velocidad, Vigor -->
+        <div class="combat-stats-grid">
+          <div class="stat-box">
+            <label>CA</label>
+            <input id="stat-ac" type="number" />
+          </div>
+          <div class="stat-box tappable" onclick="rollInitiative()" title="Tocar para tirar Iniciativa">
+            <label class="text-gold">Iniciativa 🎲</label>
+            <input id="stat-init" type="number" onclick="event.stopPropagation()" />
+          </div>
+          <div class="stat-box">
+            <label>Velocidad</label>
+            <input id="stat-speed" type="text" />
+          </div>
+          <div class="stat-box tappable" onclick="toggleInspiration()">
+            <label>Vigor / Insp.</label>
+            <div id="stat-vigor-display" class="font-display font-bold" style="font-size:18px; color:var(--accent-gold);">3/3</div>
+          </div>
+        </div>
+
+        <!-- Descanso Corto y Largo -->
+        <div class="flex gap-2 mt-3">
+          <button class="btn w-full" onclick="openRestModal('short')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-ember)" stroke-width="2"><path d="M12 2c.5 4-2 6-2 10a4 4 0 0 0 8 0c0-3-2-5-2-7-1 2-2 2-4-3z"/></svg>
+            Descanso Corto
+          </button>
+          <button class="btn w-full" onclick="openRestModal('long')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            Descanso Largo
+          </button>
+        </div>
+      </section>
+
+      <!-- 6 Atributos Clásicos -->
+      <section class="card">
+        <div class="section-title justify-between">
+          <div class="flex items-center gap-2">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span>Atributos</span>
+          </div>
+          <span class="text-xs text-muted" style="font-family:var(--font-sans); text-transform:none;">Toca para tirar 1d20</span>
+        </div>
+        <div id="attributes-grid" class="attrs-grid"></div>
+      </section>
+
+      <!-- Condiciones / Estados rápidos -->
+      <section class="card">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>Estados y Condiciones</span>
+        </div>
+        <div id="conditions-list" class="chips-wrap"></div>
+      </section>
+
+      <!-- Tiradas de Salvación (Desplegable) -->
+      <section class="card">
+        <button class="collapsible-header" onclick="toggleSection('saves-container', 'saves-chevron')">
+          <span>Tiradas de Salvación</span>
+          <span id="saves-chevron">▾</span>
+        </button>
+        <div id="saves-container" class="mt-2 hidden"></div>
+      </section>
+
+      <!-- Habilidades (Desplegable) -->
+      <section class="card">
+        <button class="collapsible-header" onclick="toggleSection('skills-container', 'skills-chevron')">
+          <span>Habilidades</span>
+          <span id="skills-chevron">▾</span>
+        </button>
+        <div id="skills-container" class="mt-2 hidden"></div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         PESTAÑA 2: DADOS
+         ====================================================================== -->
+    <main id="tab-dados" class="tab-view">
+      <!-- Escenario del resultado -->
+      <section id="dice-stage" class="dice-result-stage">
+        <div id="dice-result-label" class="text-xs text-muted uppercase font-display">Listo para lanzar</div>
+        <div id="dice-big-num" class="dice-big-number">—</div>
+        <div id="dice-breakdown" class="text-sm text-muted">Selecciona un dado y pulsa Lanzar</div>
+        <div class="mt-3 flex justify-center">
+          <button class="btn btn-sm" onclick="copyLastRoll()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copiar resultado para el Master
+          </button>
+        </div>
+      </section>
+
+      <!-- Selector de Dados con SVG inline -->
+      <section class="card">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/></svg>
+          <span>Elegir Dado</span>
+        </div>
+        <div id="dice-buttons" class="dice-grid"></div>
+
+        <!-- Controles de Cantidad y Modificador -->
+        <div class="flex gap-3 mt-3">
+          <div class="w-full">
+            <label class="text-xs text-muted">Cantidad (1-10)</label>
+            <div class="flex items-center gap-2 mt-1">
+              <button class="btn btn-icon" onclick="changeDiceCount(-1)">-</button>
+              <div id="dice-count-val" class="w-full text-center font-display font-bold" style="font-size:18px;">1</div>
+              <button class="btn btn-icon" onclick="changeDiceCount(1)">+</button>
+            </div>
+          </div>
+          <div class="w-full">
+            <label class="text-xs text-muted">Modificador (-10 a +20)</label>
+            <div class="flex items-center gap-2 mt-1">
+              <button class="btn btn-icon" onclick="changeDiceMod(-1)">-</button>
+              <div id="dice-mod-val" class="w-full text-center font-display font-bold text-gold" style="font-size:18px;">+0</div>
+              <button class="btn btn-icon" onclick="changeDiceMod(1)">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modo Ventaja / Normal / Desventaja -->
+        <div class="mt-3">
+          <label class="text-xs text-muted mb-1" style="display:block;">Modo de tirada (aplica a 1d20)</label>
+          <div class="segmented">
+            <button id="mode-dis" onclick="setDiceMode('dis')">Desventaja</button>
+            <button id="mode-normal" class="active" onclick="setDiceMode('normal')">Normal</button>
+            <button id="mode-adv" onclick="setDiceMode('adv')">Ventaja</button>
+          </div>
+        </div>
+
+        <button class="btn btn-ember w-full mt-3" style="min-height:52px; font-size:16px;" onclick="executeCustomRoll()">
+          LANZAR DADOS
+        </button>
+      </section>
+
+      <!-- Historial de Tiradas -->
+      <section class="card">
+        <div class="section-title justify-between">
+          <span>Historial (últimas 15)</span>
+          <button class="btn btn-sm" onclick="clearRollHistory()" style="min-height:30px; font-size:11px;">Limpiar</button>
+        </div>
+        <div id="roll-history-list" class="flex-col gap-2"></div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         PESTAÑA 3: MOCHILA (INVENTARIO Y MONEDERO)
+         ====================================================================== -->
+    <main id="tab-mochila" class="tab-view">
+      <!-- Monedero -->
+      <section class="card">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M9 10h6"/><path d="M9 14h6"/></svg>
+          <span>Monedero</span>
+        </div>
+        <div id="coins-container" class="coins-grid"></div>
+      </section>
+
+      <!-- Filtro y botón añadir -->
+      <section class="card">
+        <div class="flex gap-2 mb-3">
+          <input id="inv-search" class="input" type="text" placeholder="Buscar objeto..." oninput="renderInventory()" />
+          <button class="btn btn-primary" onclick="openItemModal()" style="white-space:nowrap;">+ Objeto</button>
+        </div>
+        <div class="chips-wrap mb-3" id="inv-category-filters"></div>
+        <div id="inventory-list"></div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         PESTAÑA 4: GRIMORIO (CONJUROS Y TÉCNICAS)
+         ====================================================================== -->
+    <main id="tab-grimorio" class="tab-view">
+      <!-- Ranuras de Conjuro / Usos -->
+      <section class="card">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="12 2 19 9 12 22 5 9 12 2"/></svg>
+          <span>Ranuras de Conjuro y Usos</span>
+        </div>
+        <div id="spell-slots-container"></div>
+      </section>
+
+      <!-- Lista de Conjuros y Técnicas -->
+      <section class="card">
+        <div class="flex justify-between items-center mb-3">
+          <div class="section-title" style="margin-bottom:0;">
+            <span>Conjuros y Técnicas</span>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openSpellModal()">+ Añadir</button>
+        </div>
+        <div id="spells-list"></div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         PESTAÑA 5: DIARIO (CAMPAÑA, MISIONES Y EXPORTACIÓN)
+         ====================================================================== -->
+    <main id="tab-diario" class="tab-view">
+      <!-- Botón destacado para el Master -->
+      <section class="card">
+        <button class="btn btn-ember w-full" style="min-height:50px;" onclick="copyMasterSummary()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copiar estado completo para el Master
+        </button>
+      </section>
+
+      <!-- Registro de Misiones -->
+      <section class="card">
+        <div class="flex justify-between items-center mb-3">
+          <div class="section-title" style="margin-bottom:0;">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Registro de Misiones</span>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openQuestModal()">+ Misión</button>
+        </div>
+        <div id="quests-list"></div>
+      </section>
+
+      <!-- Notas de Campaña -->
+      <section class="card">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>Notas de Campaña (NPCs, Pistas, Lugares)</span>
+        </div>
+        <textarea id="campaign-notes" class="textarea" placeholder="Escribe tus pistas, nombres de NPCs, rumores y lugares descubiertos..."></textarea>
+      </section>
+
+      <!-- Gestión de Partida (Exportar / Importar / Reset) -->
+      <section class="card">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Respaldo y Partida</span>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn w-full" onclick="exportJSON()">Exportar JSON</button>
+          <button class="btn w-full" onclick="document.getElementById('import-file-input').click()">Importar JSON</button>
+          <input id="import-file-input" type="file" accept=".json" class="hidden" onchange="importJSON(event)" />
+        </div>
+        <button class="btn btn-crimson w-full mt-2" onclick="openResetConfirm()">Reiniciar Personaje</button>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         BARRA DE NAVEGACIÓN INFERIOR FIJA (5 PESTAÑAS)
+         ====================================================================== -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="personaje" onclick="switchTab('personaje')">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Personaje</span>
+      </button>
+      <button class="nav-btn" data-tab="dados" onclick="switchTab('dados')">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <span>Dados</span>
+      </button>
+      <button class="nav-btn" data-tab="mochila" onclick="switchTab('mochila')">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10z"/><path d="M9 6V4a3 3 0 0 1 6 0v2"/><path d="M8 14h8"/></svg>
+        <span>Mochila</span>
+      </button>
+      <button class="nav-btn" data-tab="grimorio" onclick="switchTab('grimorio')">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Grimorio</span>
+      </button>
+      <button class="nav-btn" data-tab="diario" onclick="switchTab('diario')">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Diario</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast / Banner flotante de tiradas y notificaciones -->
+  <div id="toast-banner" class="toast-banner">
+    <div>
+      <div id="toast-title" class="font-display font-bold text-gold" style="font-size:13px;">Tirada</div>
+      <div id="toast-body" class="text-sm">Resultado</div>
+    </div>
+    <button class="btn btn-sm" onclick="hideToast()" style="min-height:32px; padding:4px 8px;">✕</button>
+  </div>
+
+  <!-- Contenedor dinámico para modales (Añadir objeto, conjuro, misión, descansos, reset) -->
+  <div id="modal-root" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div id="modal-content" class="modal-box"></div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       ESTADO INICIAL PRECARGADO (FANTASÍA OSCURA) Y PERSISTENCIA
+       ========================================================================== */
+    const STORAGE_KEY = 'grimorio_aventurero_v1';
+
+    const ATTRIBUTES = [
+      { key: 'str', label: 'FUE', name: 'Fuerza' },
+      { key: 'dex', label: 'DES', name: 'Destreza' },
+      { key: 'con', label: 'CON', name: 'Constitución' },
+      { key: 'int', label: 'INT', name: 'Inteligencia' },
+      { key: 'wis', label: 'SAB', name: 'Sabiduría' },
+      { key: 'cha', label: 'CAR', name: 'Carisma' }
+    ];
+
+    const SKILLS = [
+      { key: 'acrobatics', name: 'Acrobacias', attr: 'dex' },
+      { key: 'athletics', name: 'Atletismo', attr: 'str' },
+      { key: 'arcana', name: 'C. Arcano', attr: 'int' },
+      { key: 'deception', name: 'Engaño', attr: 'cha' },
+      { key: 'history', name: 'Historia', attr: 'int' },
+      { key: 'intimidation', name: 'Intimidación', attr: 'cha' },
+      { key: 'investigation', name: 'Investigación', attr: 'int' },
+      { key: 'medicine', name: 'Medicina', attr: 'wis' },
+      { key: 'nature', name: 'Naturaleza', attr: 'int' },
+      { key: 'perception', name: 'Percepción', attr: 'wis' },
+      { key: 'persuasion', name: 'Persuasión', attr: 'cha' },
+      { key: 'insight', name: 'Perspicacia', attr: 'wis' },
+      { key: 'stealth', name: 'Sigilo', attr: 'dex' },
+      { key: 'survival', name: 'Supervivencia', attr: 'wis' }
+    ];
+
+    const CONDITIONS_LIST = [
+      { name: 'Herido', positive: false },
+      { name: 'Envenenado', positive: false },
+      { name: 'Sangrando', positive: false },
+      { name: 'Exhausto', positive: false },
+      { name: 'Aturdido', positive: false },
+      { name: 'Oculto', positive: true },
+      { name: 'Bendecido', positive: true },
+      { name: 'En Guardia', positive: true }
+    ];
+
+    function getDefaultState() {
+      return {
+        character: {
+          name: 'Vaelen de Valgris',
+          race: 'Humano de Frontera',
+          charClass: 'Cazador de Sombras',
+          level: 3,
+          xp: 1150,
+          xpMax: 2700,
+          hpCurrent: 26,
+          hpMax: 28,
+          hpTemp: 0,
+          ac: 15,
+          init: 2,
+          speed: '9 m',
+          vigorCurrent: 3,
+          vigorMax: 3,
+          attrs: { str: 16, dex: 14, con: 14, int: 11, wis: 13, cha: 10 },
+          saveProfs: { str: true, con: true },
+          skillProfs: { athletics: true, perception: true, stealth: true, survival: true, intimidation: true },
+          conditions: ['En Guardia']
+        },
+        coins: { pc: 18, pp: 24, po: 12, ppt: 0 },
+        inventory: [
+          { id: 1, name: 'Mandoble de Hierro Mellado', qty: 1, category: 'Armas', equipped: true, notes: '2d6+3 cortante · Pesada' },
+          { id: 2, name: 'Cuchillo de Monte', qty: 1, category: 'Armas', equipped: true, notes: '1d4+3 perforante · Arrojadiza' },
+          { id: 3, name: 'Cota de Cuero Tachonado', qty: 1, category: 'Armadura', equipped: true, notes: 'CA 12 + DES · Oscurecida con brea' },
+          { id: 4, name: 'Vendaje de Lino y Ungüento', qty: 2, category: 'Consumibles', equipped: false, notes: 'Recupera 1d6+2 PV al descansar' },
+          { id: 5, name: 'Frasco de Aguardiente', qty: 1, category: 'Consumibles', equipped: false, notes: 'Calma el frío o desinfecta heridas' },
+          { id: 6, name: 'Capa Encerada y Yesquero', qty: 1, category: 'Equipo', equipped: true, notes: 'Protege contra la lluvia helada' }
+        ],
+        spellSlots: {
+          1: { max: 3, current: 2 },
+          2: { max: 2, current: 2 },
+          3: { max: 0, current: 0 },
+          4: { max: 0, current: 0 },
+          5: { max: 0, current: 0 }
+        },
+        spells: [
+          { id: 1, name: 'Tajo de Brasa', level: 1, cost: '1 Ranura Nv.1', formula: '2d6+3', desc: 'Imbuyes tu hoja con chispas de forja oscura. Al impactar, inflige daño ígneo adicional e ilumina 3 metros.' },
+          { id: 2, name: 'Marca del Rastreador', level: 1, cost: '1 Ranura Nv.1', formula: '1d6', desc: 'Señalas a una criatura visible. Añades 1d6 de daño a tus golpes contra ella y tienes ventaja para rastrearla.' },
+          { id: 3, name: 'Aliento de Hierro', level: 0, cost: '1 Vigor (Rasgo)', formula: '1d10+3', desc: 'Como acción adicional, aprietas los dientes y recuperas puntos de vida en medio del combate.' }
+        ],
+        quests: [
+          { id: 1, title: 'El cofre sellado de Pino Quemado', desc: 'Recuperar la caja sellada con cera negra de la carreta volcada en el puente del río Negro. Recompensa: 30 PP.', done: false },
+          { id: 2, title: 'Rastros en la niebla', desc: 'Averiguar qué criaturas acechan los caminos de Valgris tras la caída del sol.', done: false }
+        ],
+        notes: '• Herrero de Pino Quemado: prometió 30 monedas de plata y techo seco.\n• Puente del río Negro: carreta volcada, dos siluetas encorvadas y un superviviente herido.',
+        rollHistory: []
+      };
+    }
+
+    let state = loadState();
+    let diceState = { sides: 20, count: 1, mod: 0, mode: 'normal' };
+    let invFilter = 'Todos';
+    let toastTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.error('Error cargando estado:', e);
+      }
+      return getDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const ind = document.getElementById('save-indicator');
+        if (ind) {
+          ind.textContent = 'Guardado ✓';
+          ind.style.color = 'var(--accent-gold)';
+          clearTimeout(ind._t);
+          ind._t = setTimeout(() => {
+            ind.textContent = 'Guardado';
+            ind.style.color = 'var(--text-muted)';
+          }, 1200);
+        }
+      } catch (e) {
+        console.error('Error guardando estado:', e);
+      }
+    }
+
+    /* ==========================================================================
+       UTILIDADES DE CÁLCULO, DADOS Y PORTAPAPELES
+       ========================================================================== */
+    function calcMod(score) {
+      return Math.floor((Number(score || 10) - 10) / 2);
+    }
+
+    function formatMod(mod) {
+      return mod >= 0 ? `+${mod}` : `${mod}`;
+    }
+
+    function getProfBonus() {
+      const lvl = Math.max(1, Number(state.character.level || 1));
+      return Math.ceil(lvl / 4) + 1;
+    }
+
+    function copyToClipboard(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copiado al portapapeles', successMsg || 'Listo para pegar en el chat del Master.');
+      } catch (e) {
+        showToast('Error al copiar', 'No se pudo acceder al portapapeles.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(title, body) {
+      const el = document.getElementById('toast-banner');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-body').textContent = body;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4200);
+    }
+
+    function hideToast() {
+      document.getElementById('toast-banner').classList.remove('show');
+    }
+
+    function recordRoll(label, total, detail, isCrit = false, isFumble = false) {
+      const now = new Date();
+      const time = now.toTimeString().slice(0, 5);
+      const entry = { label, total, detail, time, isCrit, isFumble };
+      state.rollHistory.unshift(entry);
+      if (state.rollHistory.length > 15) state.rollHistory.pop();
+      saveState();
+      renderRollHistory();
+      return entry;
+    }
+
+    function rollQuickD20(label, mod) {
+      const d = Math.floor(Math.random() * 20) + 1;
+      const total = d + mod;
+      const isCrit = d === 20;
+      const isFumble = d === 1;
+      const tag = isCrit ? ' ¡CRÍTICO NATURAL!' : isFumble ? ' ¡PIFIA!' : '';
+      const detail = `1d20 (${d}) ${formatMod(mod)} = ${total}${tag}`;
+      recordRoll(label, total, detail, isCrit, isFumble);
+      showToast(`${label}: ${total}${tag}`, `Dado: ${d} · Modificador: ${formatMod(mod)}`);
+    }
+
+    function parseAndRollFormula(label, formulaStr) {
+      const match = formulaStr.match(/(\d+)d(\d+)([+-]\d+)?/i);
+      if (!match) {
+        showToast('Fórmula no válida', `No se encontró un dado en "${formulaStr}".`);
+        return;
+      }
+      const count = Math.min(20, Math.max(1, parseInt(match[1], 10)));
+      const sides = Math.min(100, Math.max(2, parseInt(match[2], 10)));
+      const mod = match[3] ? parseInt(match[3], 10) : 0;
+      const rolls = [];
+      let sum = 0;
+      for (let i = 0; i < count; i++) {
+        const r = Math.floor(Math.random() * sides) + 1;
+        rolls.push(r);
+        sum += r;
+      }
+      const total = sum + mod;
+      const modTxt = mod !== 0 ? ` ${formatMod(mod)}` : '';
+      const detail = `${count}d${sides} [${rolls.join(', ')}]${modTxt} = ${total}`;
+      recordRoll(label, total, detail);
+      showToast(`${label}: ${total}`, detail);
+    }
+
+    /* ==========================================================================
+       NAVEGACIÓN ENTRE PESTAÑAS
+       ========================================================================== */
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${tabId}"]`).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleSection(containerId, chevronId) {
+      const el = document.getElementById(containerId);
+      const ch = document.getElementById(chevronId);
+      el.classList.toggle('hidden');
+      ch.textContent = el.classList.contains('hidden') ? '▾' : '▴';
+    }
+
+    /* ==========================================================================
+       RENDERIZADO: PESTAÑA 1 (PERSONAJE)
+       ========================================================================== */
+    function renderCharacter() {
+      const c = state.character;
+      document.getElementById('char-name').value = c.name;
+      document.getElementById('char-race').value = c.race;
+      document.getElementById('char-class').value = c.charClass;
+      document.getElementById('char-level').value = c.level;
+      document.getElementById('char-xp').value = c.xp;
+      document.getElementById('char-xp-max').value = c.xpMax;
+      document.getElementById('prof-bonus-display').textContent = formatMod(getProfBonus());
+
+      const xpPct = Math.min(100, Math.max(0, (c.xp / Math.max(1, c.xpMax)) * 100));
+      document.getElementById('xp-bar-fill').style.width = `${xpPct}%`;
+
+      document.getElementById('hp-current').value = c.hpCurrent;
+      document.getElementById('hp-max').value = c.hpMax;
+      document.getElementById('hp-temp').value = c.hpTemp || '';
+      const hpPct = Math.min(100, Math.max(0, (c.hpCurrent / Math.max(1, c.hpMax)) * 100));
+      document.getElementById('hp-bar-fill').style.width = `${hpPct}%`;
+
+      const tempBadge = document.getElementById('hp-temp-badge');
+      if (c.hpTemp > 0) {
+        tempBadge.textContent = `+${c.hpTemp} Temp`;
+        tempBadge.classList.remove('hidden');
+      } else {
+        tempBadge.classList.add('hidden');
+      }
+
+      document.getElementById('stat-ac').value = c.ac;
+      document.getElementById('stat-init').value = c.init;
+      document.getElementById('stat-speed').value = c.speed;
+      document.getElementById('stat-vigor-display').textContent = `${c.vigorCurrent}/${c.vigorMax}`;
+
+      renderAttributes();
+      renderConditions();
+      renderSavesAndSkills();
+    }
+
+    function renderAttributes() {
+      const grid = document.getElementById('attributes-grid');
+      grid.innerHTML = ATTRIBUTES.map(a => {
+        const score = state.character.attrs[a.key] ?? 10;
+        const mod = calcMod(score);
+        return `
+          <div class="attr-card">
+            <div class="attr-roll-area" onclick="rollQuickD20('Prueba de ${a.name}', ${mod})">
+              <div class="attr-label">${a.label}</div>
+              <div class="attr-mod">${formatMod(mod)}</div>
+            </div>
+            <div class="attr-score-wrap">
+              <input class="attr-score-input" type="number" min="1" max="30" value="${score}"
+                onchange="updateAttr('${a.key}', this.value)" />
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateAttr(key, val) {
+      state.character.attrs[key] = Math.max(1, Math.min(30, parseInt(val, 10) || 10));
+      saveState();
+      renderCharacter();
+    }
+
+    function renderConditions() {
+      const wrap = document.getElementById('conditions-list');
+      wrap.innerHTML = CONDITIONS_LIST.map(cond => {
+        const active = state.character.conditions.includes(cond.name);
+        return `
+          <button class="condition-chip ${cond.positive ? 'positive' : ''} ${active ? 'active' : ''}"
+            onclick="toggleCondition('${cond.name}')">${cond.name}</button>
+        `;
+      }).join('');
+    }
+
+    function toggleCondition(name) {
+      const idx = state.character.conditions.indexOf(name);
+      if (idx >= 0) state.character.conditions.splice(idx, 1);
+      else state.character.conditions.push(name);
+      saveState();
+      renderConditions();
+    }
+
+    function renderSavesAndSkills() {
+      const prof = getProfBonus();
+      const savesEl = document.getElementById('saves-container');
+      savesEl.innerHTML = ATTRIBUTES.map(a => {
+        const isProf = !!state.character.saveProfs[a.key];
+        const totalMod = calcMod(state.character.attrs[a.key]) + (isProf ? prof : 0);
+        return `
+          <div class="skill-row">
+            <div class="skill-left">
+              <div class="prof-check ${isProf ? 'active' : ''}" onclick="toggleSaveProf('${a.key}')"></div>
+              <span>${a.name}</span>
+            </div>
+            <button class="skill-roll-btn" onclick="rollQuickD20('Salvación de ${a.name}', ${totalMod})">${formatMod(totalMod)}</button>
+          </div>
+        `;
+      }).join('');
+
+      const skillsEl = document.getElementById('skills-container');
+      skillsEl.innerHTML = SKILLS.map(s => {
+        const isProf = !!state.character.skillProfs[s.key];
+        const totalMod = calcMod(state.character.attrs[s.attr]) + (isProf ? prof : 0);
+        const attrLabel = ATTRIBUTES.find(a => a.key === s.attr).label;
+        return `
+          <div class="skill-row">
+            <div class="skill-left">
+              <div class="prof-check ${isProf ? 'active' : ''}" onclick="toggleSkillProf('${s.key}')"></div>
+              <div>
+                <span>${s.name}</span>
+                <span class="text-xs text-dim"> (${attrLabel})</span>
+              </div>
+            </div>
+            <button class="skill-roll-btn" onclick="rollQuickD20('${s.name}', ${totalMod})">${formatMod(totalMod)}</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleSaveProf(key) {
+      state.character.saveProfs[key] = !state.character.saveProfs[key];
+      saveState();
+      renderSavesAndSkills();
+    }
+
+    function toggleSkillProf(key) {
+      state.character.skillProfs[key] = !state.character.skillProfs[key];
+      saveState();
+      renderSavesAndSkills();
+    }
+
+    function adjustHP(delta) {
+      const c = state.character;
+      if (delta < 0 && c.hpTemp > 0) {
+        const absorb = Math.min(c.hpTemp, Math.abs(delta));
+        c.hpTemp -= absorb;
+        delta += absorb;
+      }
+      c.hpCurrent = Math.max(0, Math.min(c.hpMax, Number(c.hpCurrent) + delta));
+      saveState();
+      renderCharacter();
+    }
+
+    function healFull() {
+      state.character.hpCurrent = state.character.hpMax;
+      saveState();
+      renderCharacter();
+      showToast('Salud Restaurada', `PV al máximo (${state.character.hpMax}/${state.character.hpMax}).`);
+    }
+
+    function rollInitiative() {
+      rollQuickD20('Iniciativa', Number(state.character.init || 0));
+    }
+
+    function toggleInspiration() {
+      const c = state.character;
+      c.vigorCurrent = c.vigorCurrent > 0 ? c.vigorCurrent - 1 : c.vigorMax;
+      saveState();
+      renderCharacter();
+    }
+
+    function openRestModal(type) {
+      const isLong = type === 'long';
+      openModal(`
+        <h3 class="font-display text-gold mb-2">${isLong ? 'Descanso Largo' : 'Descanso Corto'}</h3>
+        <p class="text-sm text-muted mb-3">
+          ${isLong
+            ? 'Recuperarás todos tus Puntos de Vida, todo tu Vigor y todas las ranuras de conjuro gastadas.'
+            : 'Recuperarás la mitad de tu Vigor y una curación rápida de 1d8 + CON.'}
+        </p>
+        <div class="flex gap-2">
+          <button class="btn w-full" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-ember w-full" onclick="applyRest('${type}')">Confirmar</button>
+        </div>
+      `);
+    }
+
+    function applyRest(type) {
+      const c = state.character;
+      if (type === 'long') {
+        c.hpCurrent = c.hpMax;
+        c.vigorCurrent = c.vigorMax;
+        Object.keys(state.spellSlots).forEach(lvl => {
+          state.spellSlots[lvl].current = state.spellSlots[lvl].max;
+        });
+        showToast('Descanso Largo Completado', 'PV, Vigor y ranuras de conjuro restaurados al máximo.');
+      } else {
+        const heal = Math.floor(Math.random() * 8) + 1 + Math.max(0, calcMod(c.attrs.con));
+        c.hpCurrent = Math.min(c.hpMax, c.hpCurrent + heal);
+        c.vigorCurrent = Math.min(c.vigorMax, c.vigorCurrent + Math.ceil(c.vigorMax / 2));
+        showToast('Descanso Corto Completado', `Recuperaste ${heal} PV y recobraste aliento.`);
+      }
+      saveState();
+      renderCharacter();
+      renderSpellSlots();
+      closeModal();
+    }
+
+    /* ==========================================================================
+       RENDERIZADO: PESTAÑA 2 (DADOS)
+       ========================================================================== */
+    const DICE_TYPES = [
+      { sides: 4, svg: '<polygon points="12 3 21 19 3 19"/>' },
+      { sides: 6, svg: '<rect x="4" y="4" width="16" height="16" rx="2"/>' },
+      { sides: 8, svg: '<polygon points="12 2 21 12 12 22 3 12"/>' },
+      { sides: 10, svg: '<polygon points="12 2 21 10 12 22 3 10"/>' },
+      { sides: 12, svg: '<polygon points="12 2 20 7 18 18 6 18 4 7"/>' },
+      { sides: 20, svg: '<polygon points="12 2 21 7 21 17 12 22 3 17 3 7"/>' },
+      { sides: 100, svg: '<circle cx="12" cy="12" r="9"/><text x="12" y="15" text-anchor="middle" font-size="8" fill="currentColor" stroke="none">%</text>' }
+    ];
+
+    function renderDiceButtons() {
+      const container = document.getElementById('dice-buttons');
+      container.innerHTML = DICE_TYPES.map(d => `
+        <button class="die-btn ${diceState.sides === d.sides ? 'selected' : ''}" onclick="selectDie(${d.sides})">
+          <svg viewBox="0 0 24 24">${d.svg}</svg>
+          <span>d${d.sides}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectDie(sides) {
+      diceState.sides = sides;
+      renderDiceButtons();
+    }
+
+    function changeDiceCount(delta) {
+      diceState.count = Math.max(1, Math.min(10, diceState.count + delta));
+      document.getElementById('dice-count-val').textContent = diceState.count;
+    }
+
+    function changeDiceMod(delta) {
+      diceState.mod = Math.max(-10, Math.min(20, diceState.mod + delta));
+      document.getElementById('dice-mod-val').textContent = formatMod(diceState.mod);
+    }
+
+    function setDiceMode(mode) {
+      diceState.mode = mode;
+      ['dis', 'normal', 'adv'].forEach(m => {
+        document.getElementById(`mode-${m}`).classList.toggle('active', m === mode);
+      });
+    }
+
+    function executeCustomRoll() {
+      const { sides, count, mod, mode } = diceState;
+      let rolls = [];
+      let baseSum = 0;
+      let isCrit = false;
+      let isFumble = false;
+      let detail = '';
+
+      if (sides === 20 && count === 1 && mode !== 'normal') {
+        const r1 = Math.floor(Math.random() * 20) + 1;
+        const r2 = Math.floor(Math.random() * 20) + 1;
+        const chosen = mode === 'adv' ? Math.max(r1, r2) : Math.min(r1, r2);
+        baseSum = chosen;
+        isCrit = chosen === 20;
+        isFumble = chosen === 1;
+        detail = `1d20 (${mode === 'adv' ? 'Ventaja' : 'Desventaja'}: ${r1}, ${r2} → ${chosen}) ${mod !== 0 ? formatMod(mod) : ''}`;
+      } else {
+        for (let i = 0; i < count; i++) {
+          const r = Math.floor(Math.random() * sides) + 1;
+          rolls.push(r);
+          baseSum += r;
+        }
+        if (sides === 20 && count === 1) {
+          isCrit = rolls[0] === 20;
+          isFumble = rolls[0] === 1;
+        }
+        detail = `${count}d${sides} [${rolls.join(', ')}] ${mod !== 0 ? formatMod(mod) : ''}`;
+      }
+
+      const total = baseSum + mod;
+      const stage = document.getElementById('dice-stage');
+      const bigNum = document.getElementById('dice-big-num');
+      stage.classList.remove('crit', 'fumble');
+      if (isCrit) stage.classList.add('crit');
+      if (isFumble) stage.classList.add('fumble');
+
+      document.getElementById('dice-result-label').textContent = isCrit
+        ? '¡CRÍTICO NATURAL!'
+        : isFumble
+          ? '¡PIFIA!'
+          : `Tirada de ${count}d${sides}`;
+
+      bigNum.classList.remove('roll-animate');
+      void bigNum.offsetWidth;
+      bigNum.textContent = total;
+      bigNum.classList.add('roll-animate');
+      document.getElementById('dice-breakdown').textContent = `${detail} = ${total}`;
+
+      recordRoll(`${count}d${sides}`, total, `${detail} = ${total}`, isCrit, isFumble);
+    }
+
+    function renderRollHistory() {
+      const list = document.getElementById('roll-history-list');
+      if (!state.rollHistory.length) {
+        list.innerHTML = '<div class="text-sm text-dim">Aún no hay tiradas registradas.</div>';
+        return;
+      }
+      list.innerHTML = state.rollHistory.map(r => `
+        <div class="flex justify-between items-center" style="padding:8px; background:rgba(18,13,10,0.75); border-radius:8px; border:1px solid ${r.isCrit ? 'var(--accent-gold)' : r.isFumble ? 'var(--accent-crimson)' : 'rgba(200,155,84,0.16)'};">
+          <div>
+            <div class="text-sm font-bold ${r.isCrit ? 'text-gold' : r.isFumble ? 'text-crimson' : ''}">${r.label} <span class="text-xs text-dim">· ${r.time}</span></div>
+            <div class="text-xs text-muted">${r.detail}</div>
+          </div>
+          <div class="font-display font-bold" style="font-size:20px; color:${r.isCrit ? 'var(--accent-gold-bright)' : r.isFumble ? 'var(--accent-crimson-bright)' : 'var(--text-parchment)'};">${r.total}</div>
+        </div>
+      `).join('');
+    }
+
+    function copyLastRoll() {
+      if (!state.rollHistory.length) {
+        showToast('Sin tiradas', 'Lanza un dado primero para poder copiarlo.');
+        return;
+      }
+      const r = state.rollHistory[0];
+      copyToClipboard(`🎲 ${state.character.name} — ${r.label}: **${r.total}** (${r.detail})`, 'Última tirada copiada.');
+    }
+
+    function clearRollHistory() {
+      state.rollHistory = [];
+      saveState();
+      renderRollHistory();
+    }
+
+    /* ==========================================================================
+       RENDERIZADO: PESTAÑA 3 (MOCHILA)
+       ========================================================================== */
+    function renderCoins() {
+      const coinsDef = [
+        { key: 'pc', label: 'PC (Cobre)', cls: 'coin-pc' },
+        { key: 'pp', label: 'PP (Plata)', cls: 'coin-pp' },
+        { key: 'po', label: 'PO (Oro)', cls: 'coin-po' },
+        { key: 'ppt', label: 'PPT (Plat.)', cls: 'coin-ppt' }
+      ];
+      document.getElementById('coins-container').innerHTML = coinsDef.map(c => `
+        <div class="coin-box">
+          <div class="coin-label ${c.cls}">${c.label}</div>
+          <div class="coin-val">${state.coins[c.key] || 0}</div>
+          <div class="coin-btns">
+            <button onclick="adjustCoin('${c.key}', -1)">-</button>
+            <button onclick="adjustCoin('${c.key}', 1)">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function adjustCoin(key, delta) {
+      state.coins[key] = Math.max(0, (state.coins[key] || 0) + delta);
+      saveState();
+      renderCoins();
+    }
+
+    function renderInventory() {
+      const cats = ['Todos', 'Armas', 'Armadura', 'Consumibles', 'Equipo'];
+      document.getElementById('inv-category-filters').innerHTML = cats.map(c => `
+        <button class="condition-chip positive ${invFilter === c ? 'active' : ''}" onclick="invFilter='${c}'; renderInventory();">${c}</button>
+      `).join('');
+
+      const q = (document.getElementById('inv-search').value || '').toLowerCase();
+      const filtered = state.inventory.filter(item => {
+        const matchCat = invFilter === 'Todos' || item.category === invFilter;
+        const matchSearch = item.name.toLowerCase().includes(q) || (item.notes || '').toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      const list = document.getElementById('inventory-list');
+      if (!filtered.length) {
+        list.innerHTML = '<div class="text-sm text-dim">No hay objetos en esta categoría.</div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(item => {
+        const hasDice = /(\d+)d(\d+)([+-]\d+)?/i.test(item.notes || '');
+        return `
+          <div class="item-card">
+            <div class="flex justify-between items-center gap-2">
+              <div>
+                <div class="font-bold">${item.name}</div>
+                <div class="flex gap-1 mt-1">
+                  <span class="badge">${item.category}</span>
+                  ${item.equipped ? '<span class="badge badge-equipped">Equipado</span>' : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-1">
+                <button class="btn btn-sm" style="min-width:34px;" onclick="adjustItemQty(${item.id}, -1)">-</button>
+                <span class="font-bold" style="min-width:24px; text-align:center;">${item.qty}</span>
+                <button class="btn btn-sm" style="min-width:34px;" onclick="adjustItemQty(${item.id}, 1)">+</button>
+              </div>
+            </div>
+            ${item.notes ? `<div class="text-sm text-muted mt-2">${item.notes}</div>` : ''}
+            <div class="flex gap-2 mt-2">
+              ${hasDice ? `<button class="btn btn-ember btn-sm" onclick="parseAndRollFormula('${item.name.replace(/'/g, "\\'")}', '${item.notes.replace(/'/g, "\\'")}')">🎲 Tirar daño</button>` : ''}
+              <button class="btn btn-sm" onclick="toggleItemEquip(${item.id})">${item.equipped ? 'Desequipar' : 'Equipar'}</button>
+              <button class="btn btn-sm text-crimson" onclick="deleteItem(${item.id})" style="margin-left:auto;">Eliminar</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function adjustItemQty(id, delta) {
+      const item = state.inventory.find(i => i.id === id);
+      if (!item) return;
+      item.qty = Math.max(0, item.qty + delta);
+      saveState();
+      renderInventory();
+    }
+
+    function toggleItemEquip(id) {
+      const item = state.inventory.find(i => i.id === id);
+      if (!item) return;
+      item.equipped = !item.equipped;
+      saveState();
+      renderInventory();
+    }
+
+    function deleteItem(id) {
+      state.inventory = state.inventory.filter(i => i.id !== id);
+      saveState();
+      renderInventory();
+    }
+
+    function openItemModal() {
+      openModal(`
+        <h3 class="font-display text-gold mb-3">Añadir Objeto</h3>
+        <div class="flex-col gap-2">
+          <input id="m-item-name" class="input" placeholder="Nombre del objeto" />
+          <div class="flex gap-2">
+            <select id="m-item-cat" class="select">
+              <option>Armas</option>
+              <option>Armadura</option>
+              <option>Consumibles</option>
+              <option>Equipo</option>
+            </select>
+            <input id="m-item-qty" class="input" type="number" min="1" value="1" style="width:90px;" />
+          </div>
+          <input id="m-item-notes" class="input" placeholder="Notas o daño (ej: 1d8+3 cortante)" />
+          <label class="flex items-center gap-2 text-sm text-muted mt-1">
+            <input id="m-item-eq" type="checkbox" /> Equipado
+          </label>
+          <div class="flex gap-2 mt-3">
+            <button class="btn w-full" onclick="closeModal()">Cancelar</button>
+            <button class="btn btn-primary w-full" onclick="saveNewItem()">Guardar</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveNewItem() {
+      const name = document.getElementById('m-item-name').value.trim();
+      if (!name) return;
+      state.inventory.unshift({
+        id: Date.now(),
+        name,
+        category: document.getElementById('m-item-cat').value,
+        qty: Math.max(1, parseInt(document.getElementById('m-item-qty').value, 10) || 1),
+        notes: document.getElementById('m-item-notes').value.trim(),
+        equipped: document.getElementById('m-item-eq').checked
+      });
+      saveState();
+      renderInventory();
+      closeModal();
+    }
+
+    /* ==========================================================================
+       RENDERIZADO: PESTAÑA 4 (GRIMORIO)
+       ========================================================================== */
+    function renderSpellSlots() {
+      const el = document.getElementById('spell-slots-container');
+      el.innerHTML = [1, 2, 3, 4, 5].map(lvl => {
+        const s = state.spellSlots[lvl] || { max: 0, current: 0 };
+        let gems = '';
+        for (let i = 0; i < s.max; i++) {
+          const lit = i < s.current;
+          gems += `<div class="gem-slot ${lit ? 'lit' : ''}" onclick="toggleSpellSlot(${lvl}, ${i})" title="Tocar para gastar o recuperar"></div>`;
+        }
+        return `
+          <div class="slot-row">
+            <div>
+              <div class="font-display text-sm text-gold">Nivel ${lvl}</div>
+              <div class="text-xs text-muted">${s.current}/${s.max} disp.</div>
+            </div>
+            <div class="gems-wrap">${gems || '<span class="text-xs text-dim">Sin ranuras</span>'}</div>
+            <div class="flex gap-1">
+              <button class="btn btn-sm" style="min-width:32px; padding:4px;" onclick="adjustSlotMax(${lvl}, -1)">-</button>
+              <button class="btn btn-sm" style="min-width:32px; padding:4px;" onclick="adjustSlotMax(${lvl}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleSpellSlot(lvl, idx) {
+      const s = state.spellSlots[lvl];
+      if (idx < s.current) s.current = idx;
+      else s.current = idx + 1;
+      saveState();
+      renderSpellSlots();
+    }
+
+    function adjustSlotMax(lvl, delta) {
+      const s = state.spellSlots[lvl];
+      s.max = Math.max(0, Math.min(6, s.max + delta));
+      s.current = Math.min(s.current, s.max);
+      saveState();
+      renderSpellSlots();
+    }
+
+    function renderSpells() {
+      const list = document.getElementById('spells-list');
+      if (!state.spells.length) {
+        list.innerHTML = '<div class="text-sm text-dim">Tu grimorio está vacío. Añade conjuros o técnicas de combate.</div>';
+        return;
+      }
+      list.innerHTML = state.spells.map(sp => `
+        <div class="item-card">
+          <div class="flex justify-between items-center">
+            <div>
+              <div class="font-bold text-gold">${sp.name}</div>
+              <div class="text-xs text-muted">${sp.level > 0 ? `Nivel ${sp.level}` : 'Truco / Rasgo'} · ${sp.cost}</div>
+            </div>
+            <button class="btn btn-sm text-crimson" onclick="deleteSpell(${sp.id})">✕</button>
+          </div>
+          <p class="text-sm font-serif mt-2 mb-2" style="color:var(--text-parchment);">${sp.desc}</p>
+          <div class="flex gap-2">
+            ${sp.level > 0 ? `<button class="btn btn-sm btn-primary" onclick="castSpell(${sp.id})">Lanzar (Nv.${sp.level})</button>` : ''}
+            ${sp.formula ? `<button class="btn btn-sm btn-ember" onclick="parseAndRollFormula('${sp.name.replace(/'/g, "\\'")}', '${sp.formula.replace(/'/g, "\\'")}')">🎲 Tirar ${sp.formula}</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function castSpell(id) {
+      const sp = state.spells.find(s => s.id === id);
+      if (!sp) return;
+      const slot = state.spellSlots[sp.level];
+      if (slot && slot.current > 0) {
+        slot.current -= 1;
+        saveState();
+        renderSpellSlots();
+        showToast(`Lanzado: ${sp.name}`, `Se gastó 1 ranura de Nivel ${sp.level} (${slot.current}/${slot.max} restantes).`);
+      } else {
+        showToast('Sin ranuras disponibles', `No te quedan ranuras de Nivel ${sp.level}.`);
+      }
+    }
+
+    function deleteSpell(id) {
+      state.spells = state.spells.filter(s => s.id !== id);
+      saveState();
+      renderSpells();
+    }
+
+    function openSpellModal() {
+      openModal(`
+        <h3 class="font-display text-gold mb-3">Añadir Conjuro o Técnica</h3>
+        <div class="flex-col gap-2">
+          <input id="m-sp-name" class="input" placeholder="Nombre del conjuro o habilidad" />
+          <div class="flex gap-2">
+            <select id="m-sp-lvl" class="select">
+              <option value="0">Truco / Rasgo (Nv.0)</option>
+              <option value="1">Nivel 1</option>
+              <option value="2">Nivel 2</option>
+              <option value="3">Nivel 3</option>
+              <option value="4">Nivel 4</option>
+              <option value="5">Nivel 5</option>
+            </select>
+            <input id="m-sp-formula" class="input" placeholder="Dado (ej: 2d6)" />
+          </div>
+          <input id="m-sp-cost" class="input" placeholder="Costo (ej: 1 Acción, 1 Vigor)" />
+          <textarea id="m-sp-desc" class="textarea" placeholder="Descripción del efecto..."></textarea>
+          <div class="flex gap-2 mt-2">
+            <button class="btn w-full" onclick="closeModal()">Cancelar</button>
+            <button class="btn btn-primary w-full" onclick="saveNewSpell()">Guardar</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveNewSpell() {
+      const name = document.getElementById('m-sp-name').value.trim();
+      if (!name) return;
+      state.spells.unshift({
+        id: Date.now(),
+        name,
+        level: parseInt(document.getElementById('m-sp-lvl').value, 10) || 0,
+        formula: document.getElementById('m-sp-formula').value.trim(),
+        cost: document.getElementById('m-sp-cost').value.trim() || '1 Acción',
+        desc: document.getElementById('m-sp-desc').value.trim()
+      });
+      saveState();
+      renderSpells();
+      closeModal();
+    }
+
+    /* ==========================================================================
+       RENDERIZADO: PESTAÑA 5 (DIARIO Y RESPALDO)
+       ========================================================================== */
+    function renderDiary() {
+      document.getElementById('campaign-notes').value = state.notes || '';
+      const list = document.getElementById('quests-list');
+      if (!state.quests.length) {
+        list.innerHTML = '<div class="text-sm text-dim">No hay misiones registradas.</div>';
+        return;
+      }
+      list.innerHTML = state.quests.map(q => `
+        <div class="item-card" style="opacity:${q.done ? '0.6' : '1'};">
+          <div class="flex justify-between items-center gap-2">
+            <div class="font-bold ${q.done ? 'text-muted' : 'text-gold'}" style="${q.done ? 'text-decoration:line-through;' : ''}">${q.title}</div>
+            <div class="flex gap-1">
+              <button class="btn btn-sm" onclick="toggleQuest(${q.id})">${q.done ? 'Reabrir' : '✓ Completar'}</button>
+              <button class="btn btn-sm text-crimson" onclick="deleteQuest(${q.id})">✕</button>
+            </div>
+          </div>
+          ${q.desc ? `<div class="text-sm font-serif text-muted mt-1">${q.desc}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function toggleQuest(id) {
+      const q = state.quests.find(x => x.id === id);
+      if (q) q.done = !q.done;
+      saveState();
+      renderDiary();
+    }
+
+    function deleteQuest(id) {
+      state.quests = state.quests.filter(x => x.id !== id);
+      saveState();
+      renderDiary();
+    }
+
+    function openQuestModal() {
+      openModal(`
+        <h3 class="font-display text-gold mb-3">Nueva Misión</h3>
+        <div class="flex-col gap-2">
+          <input id="m-q-title" class="input" placeholder="Título de la misión" />
+          <textarea id="m-q-desc" class="textarea" placeholder="Detalles, recompensa o pista..."></textarea>
+          <div class="flex gap-2 mt-2">
+            <button class="btn w-full" onclick="closeModal()">Cancelar</button>
+            <button class="btn btn-primary w-full" onclick="saveNewQuest()">Añadir</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveNewQuest() {
+      const title = document.getElementById('m-q-title').value.trim();
+      if (!title) return;
+      state.quests.unshift({
+        id: Date.now(),
+        title,
+        desc: document.getElementById('m-q-desc').value.trim(),
+        done: false
+      });
+      saveState();
+      renderDiary();
+      closeModal();
+    }
+
+    function copyMasterSummary() {
+      const c = state.character;
+      const conds = c.conditions.length ? c.conditions.join(', ') : 'Ninguna';
+      const lastRoll = state.rollHistory.length ? `${state.rollHistory[0].label}: ${state.rollHistory[0].total} (${state.rollHistory[0].detail})` : 'Sin tiradas';
+      const summary = [
+        `📜 ESTADO DE ${c.name.toUpperCase()} (${c.race} · ${c.charClass} Nv.${c.level})`,
+        `❤️ PV: ${c.hpCurrent}/${c.hpMax}${c.hpTemp > 0 ? ` (+${c.hpTemp} Temp)` : ''} | 🛡️ CA: ${c.ac} | ⚡ Vigor: ${c.vigorCurrent}/${c.vigorMax}`,
+        `🩹 Condiciones: ${conds}`,
+        `💰 Monedero: ${state.coins.po} PO, ${state.coins.pp} PP, ${state.coins.pc} PC`,
+        `🎲 Última tirada: ${lastRoll}`
+      ].join('\n');
+      copyToClipboard(summary, 'Resumen completo copiado para el Master.');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `grimorio_${(state.character.name || 'personaje').toLowerCase().replace(/\s+/g, '_')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Partida Exportada', 'Se descargó el archivo JSON de respaldo.');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.character) {
+            state = parsed;
+            saveState();
+            renderAll();
+            showToast('Partida Importada', `Bienvenido de vuelta, ${state.character.name}.`);
+          } else {
+            showToast('Archivo inválido', 'El JSON no corresponde a un Grimorio válido.');
+          }
+        } catch (err) {
+          showToast('Error al importar', 'No se pudo leer el archivo JSON.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function openResetConfirm() {
+      openModal(`
+        <h3 class="font-display text-crimson mb-2">¿Reiniciar Personaje?</h3>
+        <p class="text-sm text-muted mb-3">Se restaurará el personaje inicial de fantasía oscura y se perderán los cambios actuales no exportados.</p>
+        <div class="flex gap-2">
+          <button class="btn w-full" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-crimson w-full" onclick="confirmReset()">Sí, reiniciar</button>
+        </div>
+      `);
+    }
+
+    function confirmReset() {
+      state = getDefaultState();
+      saveState();
+      renderAll();
+      closeModal();
+      showToast('Personaje Reiniciado', 'Se cargó la hoja inicial.');
+    }
+
+    /* ==========================================================================
+       MODALES Y ENLACE DE INPUTS
+       ========================================================================== */
+    function openModal(html) {
+      document.getElementById('modal-content').innerHTML = html;
+      document.getElementById('modal-root').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-root').classList.add('hidden');
+    }
+
+    function bindInputs() {
+      const map = [
+        ['char-name', v => state.character.name = v],
+        ['char-race', v => state.character.race = v],
+        ['char-class', v => state.character.charClass = v],
+        ['char-level', v => { state.character.level = Math.max(1, Math.min(20, parseInt(v, 10) || 1)); renderCharacter(); }],
+        ['char-xp', v => { state.character.xp = Math.max(0, parseInt(v, 10) || 0); renderCharacter(); }],
+        ['char-xp-max', v => { state.character.xpMax = Math.max(1, parseInt(v, 10) || 100); renderCharacter(); }],
+        ['hp-current', v => { state.character.hpCurrent = Math.max(0, parseInt(v, 10) || 0); renderCharacter(); }],
+        ['hp-max', v => { state.character.hpMax = Math.max(1, parseInt(v, 10) || 1); renderCharacter(); }],
+        ['hp-temp', v => { state.character.hpTemp = Math.max(0, parseInt(v, 10) || 0); renderCharacter(); }],
+        ['stat-ac', v => state.character.ac = parseInt(v, 10) || 10],
+        ['stat-init', v => state.character.init = parseInt(v, 10) || 0],
+        ['stat-speed', v => state.character.speed = v],
+        ['campaign-notes', v => state.notes = v]
+      ];
+      map.forEach(([id, fn]) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', () => {
+            fn(el.value);
+            saveState();
+          });
+        }
+      });
+    }
+
+    function renderAll() {
+      renderCharacter();
+      renderDiceButtons();
+      renderRollHistory();
+      renderCoins();
+      renderInventory();
+      renderSpellSlots();
+      renderSpells();
+      renderDiary();
+    }
+
+    // Inicialización al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      bindInputs();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
+```
